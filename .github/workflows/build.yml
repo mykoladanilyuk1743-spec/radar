@@ -5,16 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Compile & Sign APK
         run: |
-          sdkmanager "platforms;android-33" "build-tools;34.0.0"
-          BT=$ANDROID_HOME/build-tools/34.0.0
-          JAR=$ANDROID_HOME/platforms/android-33/android.jar
+          SDK=/usr/local/lib/android/sdk
+          BT=$(ls -d $SDK/build-tools/* | tail -n 1)
+          JAR=$(ls $SDK/platforms/android-*/android.jar | tail -n 1)
           mkdir -p build/obj build/gen
           $BT/aapt2 link -o build/unaligned.apk -I $JAR --manifest app/src/main/AndroidManifest.xml -A app/src/main/assets --java build/gen
           javac -source 1.8 -target 1.8 -bootclasspath $JAR -d build/obj app/src/main/java/com/radar/combo/MainActivity.java
